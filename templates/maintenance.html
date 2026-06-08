@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-title">
+  <h1>{{ "维修任务" if current_user.role == "maintenance_staff" else "维修申报管理" }}</h1>
+</div>
+
+<section class="panel">
+  <form class="toolbar" method="get">
+    <label>状态
+      <select name="status_code">
+        <option value="">全部</option>
+        {% for s in statuses %}
+          <option value="{{ s.status_code }}" {{ "selected" if selected_status == s.status_code else "" }}>{{ s.status_name }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <button type="submit">筛选</button>
+    <a class="button secondary" href="{{ url_for('maintenance') }}">重置</a>
+  </form>
+</section>
+
+{% if current_user.role != "maintenance_staff" %}
+<section class="panel">
+  <h2>提交维修申报</h2>
+  <form class="form-grid" method="post" action="{{ url_for('maintenance_create') }}">
+    {% if current_user.role != "student" %}
+      <label>申报学生
+        <select name="student_no" required>
+          {% for s in options.students %}
+            <option value="{{ s.student_no }}">{{ s.student_no }} {{ s.student_name }}</option>
+          {% endfor %}
+        </select>
+      </label>
+    {% endif %}
+    <label>房间
+      <select name="room_id">
+        <option value="">不关联房间</option>
+        {% for r in options.rooms %}
+          <option value="{{ r.room_id }}">{{ r.building_code }} {{ r.room_no }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>维修地点<input name="location" required placeholder="如 A01-101"></label>
+    <label>维修类型<input name="maintenance_type" required placeholder="如 水电/门窗"></label>
+    <label>问题描述
+      <textarea name="description" required></textarea>
+    </label>
+    <button type="submit">提交</button>
+  </form>
+</section>
+{% endif %}
+
+<section class="panel">
+  <h2>维修列表</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>编号</th>
+        <th>学生</th>
+        <th>地点</th>
+        <th>类型</th>
+        <th>状态</th>
+        <th>维修人员</th>
+        <th>申报时间</th>
+        <th>处理结果</th>
+        <th>操作</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for req in requests %}
+        <tr>
+          <td>{{ req.request_id }}</td>
+          <td>{{ req.student_no }} {{ req.student_name }}</td>
+          <td>{{ req.location }}</td>
+          <td>{{ req.maintenance_type }}</td>
+          <td>
+            <span class="badge {{ 'success' if req.status_code == 'completed' else 'danger' if req.status_code == 'cancelled' else 'warn' }}">
+              {{ req.status_name }}
+            </span>
+          </td>
+          <td>{{ req.assigned_staff_name or "-" }}</td>
+          <td>{{ req.submitted_at }}</td>
+          <td>{{ req.result or req.description }}</td>
+          <td class="actions">
+            <a class="button secondary" href="{{ url_for('attachment_upload', related_type='maintenance_request', related_id=req.request_id) }}">上传附件</a>
+            <a class="button secondary" href="{{ url_for('attachments', related_type='maintenance_request', related_id=req.request_id) }}">附件</a>
+            {% if current_user.role in ["system_admin", "dorm_manager"] and req.status_code not in ["completed", "cancelled"] %}
+              <details>
+                <summary>派单</summary>
+                <form class="toolbar" method="post" action="{{ url_for('maintenance_assign', request_id=req.request_id) }}">
+                  <label>维修人员
+                    <select name="staff_id" required>
+                      {% for st in options.maintenance_staff %}
+                        <option value="{{ st.staff_id }}">{{ st.staff_name }} {{ st.specialty or "" }}</option>
+                      {% endfor %}
+                    </select>
+                  </label>
+                  <button type="submit">派单</button>
+                </form>
+              </details>
+              <form class="inline" method="post" action="{{ url_for('maintenance_start', request_id=req.request_id) }}">
+                <button class="secondary" type="submit">开始</button>
+              </form>
+              <form class="inline" method="post" action="{{ url_for('maintenance_cancel', request_id=req.request_id) }}">
+                <button class="danger" type="submit">取消</button>
+              </form>
+            {% endif %}
+            {% if current_user.role in ["system_admin", "dorm_manager", "maintenance_staff"] and req.status_code not in ["completed", "cancelled"] %}
+              <details>
+                <summary>完成</summary>
+                <form class="grid" method="post" action="{{ url_for('maintenance_finish', request_id=req.request_id) }}">
+                  <input type="hidden" name="staff_id" value="{{ req.assigned_staff_id or '' }}">
+                  <label>处理结果<textarea name="result" required></textarea></label>
+                  <button type="submit">提交结果</button>
+                </form>
+              </details>
+            {% endif %}
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="9" class="empty">暂无维修记录。</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

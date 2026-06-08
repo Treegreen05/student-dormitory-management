@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-title">
+  <h1>房间与床位管理</h1>
+</div>
+
+<section class="panel">
+  <form class="toolbar" method="get">
+    <label>公寓楼
+      <select name="building_id">
+        <option value="">全部</option>
+        {% for b in buildings %}
+          <option value="{{ b.building_id }}" {{ "selected" if selected_building and selected_building|int == b.building_id else "" }}>
+            {{ b.building_code }} {{ b.building_name }}
+          </option>
+        {% endfor %}
+      </select>
+    </label>
+    <button type="submit">筛选</button>
+  </form>
+</section>
+
+<section class="panel">
+  <h2>新增房间</h2>
+  <form class="form-grid" method="post" action="{{ url_for('room_create') }}">
+    <label>公寓楼
+      <select name="building_id" required>
+        {% for b in buildings %}
+          <option value="{{ b.building_id }}">{{ b.building_code }} {{ b.building_name }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>房间号<input name="room_no" required></label>
+    <label>楼层<input name="floor" type="number" min="1" required></label>
+    <label>房间类型<input name="room_type" placeholder="如四人间"></label>
+    <label>最大人数<input name="capacity" type="number" min="1" required></label>
+    <label>初始床位数<input name="bed_count" type="number" min="0" value="0"></label>
+    <label>状态
+      <select name="status">
+        <option value="normal">正常</option>
+        <option value="maintenance">维修中</option>
+        <option value="disabled">停用</option>
+      </select>
+    </label>
+    <label>备注<input name="remark"></label>
+    <button type="submit">新增</button>
+  </form>
+</section>
+
+<section class="panel">
+  <h2>房间列表</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>公寓楼</th>
+        <th>房间号</th>
+        <th>楼层</th>
+        <th>类型</th>
+        <th>人数</th>
+        <th>空床</th>
+        <th>状态</th>
+        <th>操作</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in rooms %}
+        <tr>
+          <td>{{ r.building_code }} {{ r.building_name }}</td>
+          <td>{{ r.room_no }}</td>
+          <td>{{ r.floor }}</td>
+          <td>{{ r.room_type or "-" }}</td>
+          <td>{{ r.current_occupancy }} / {{ r.capacity }}</td>
+          <td>{{ r.idle_beds }}</td>
+          <td><span class="badge">{{ r.status }}</span></td>
+          <td class="actions">
+            <a class="button secondary" href="{{ url_for('room_beds', room_id=r.room_id) }}">床位</a>
+            <details>
+              <summary>编辑</summary>
+              <form class="form-grid compact" method="post" action="{{ url_for('room_update', room_id=r.room_id) }}">
+                <input type="hidden" name="building_id" value="{{ r.building_id }}">
+                <label>房间号<input name="room_no" value="{{ r.room_no }}" required></label>
+                <label>楼层<input name="floor" type="number" value="{{ r.floor }}" required></label>
+                <label>类型<input name="room_type" value="{{ r.room_type or '' }}"></label>
+                <label>容量<input name="capacity" type="number" value="{{ r.capacity }}" required></label>
+                <label>状态
+                  <select name="status">
+                    {% for value, label in [("normal", "正常"), ("full", "已满"), ("maintenance", "维修中"), ("disabled", "停用")] %}
+                      <option value="{{ value }}" {{ "selected" if r.status == value else "" }}>{{ label }}</option>
+                    {% endfor %}
+                  </select>
+                </label>
+                <label>备注<input name="remark" value="{{ r.remark or '' }}"></label>
+                <button type="submit">保存</button>
+              </form>
+            </details>
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="8" class="empty">暂无房间数据。</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

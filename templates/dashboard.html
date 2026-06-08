@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-title">
+  <h1>首页</h1>
+</div>
+
+<section class="grid four">
+  {% for label, value in cards %}
+    <div class="stat-card">
+      <span>{{ label }}</span>
+      <strong>{{ value or 0 }}</strong>
+    </div>
+  {% endfor %}
+</section>
+
+<section class="panel">
+  <h2>最近操作</h2>
+  {% if recent_logs %}
+    <table>
+      <thead>
+        <tr>
+          <th>时间</th>
+          <th>操作</th>
+          <th>对象</th>
+          <th>内容</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for log in recent_logs %}
+          <tr>
+            <td>{{ log.operated_at }}</td>
+            <td>{{ log.operation_type }}</td>
+            <td>{{ log.object_type }} #{{ log.object_id }}</td>
+            <td>{{ log.content }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <div class="empty">暂无操作日志。</div>
+  {% endif %}
+</section>
+{% endblock %}

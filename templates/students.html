@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-title">
+  <h1>学生信息管理</h1>
+</div>
+
+<section class="panel">
+  <form class="toolbar" method="get">
+    <label>学号或姓名
+      <input name="keyword" value="{{ filters.keyword }}">
+    </label>
+    <label>专业
+      <input name="major" value="{{ filters.major }}">
+    </label>
+    <label>班级
+      <input name="class_name" value="{{ filters.class_name }}">
+    </label>
+    <button type="submit">查询</button>
+    <a class="button secondary" href="{{ url_for('students') }}">重置</a>
+  </form>
+</section>
+
+{% if current_user.role == "system_admin" %}
+<section class="panel">
+  <h2>新增学生</h2>
+  <form class="form-grid" method="post" action="{{ url_for('student_create') }}">
+    <label>学号<input name="student_no" required></label>
+    <label>姓名<input name="student_name" required></label>
+    <label>性别
+      <select name="gender">
+        <option value="male">男</option>
+        <option value="female">女</option>
+      </select>
+    </label>
+    <label>电话<input name="phone"></label>
+    <label>学院<input name="college"></label>
+    <label>专业<input name="major"></label>
+    <label>年级<input name="grade" type="number" min="2000" max="2100"></label>
+    <label>班级<input name="class_name"></label>
+    <label>住宿状态
+      <select name="accommodation_status">
+        <option value="not_checked_in">未入住</option>
+        <option value="checked_in">已入住</option>
+        <option value="checked_out">已退宿</option>
+        <option value="suspended">暂停</option>
+      </select>
+    </label>
+    <button type="submit">新增</button>
+  </form>
+</section>
+{% endif %}
+
+<section class="panel">
+  <h2>学生列表</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>学号</th>
+        <th>姓名</th>
+        <th>性别</th>
+        <th>学院/专业</th>
+        <th>年级班级</th>
+        <th>电话</th>
+        <th>住宿状态</th>
+        {% if current_user.role == "system_admin" %}<th>操作</th>{% endif %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for s in students %}
+        <tr>
+          <td>{{ s.student_no }}</td>
+          <td>{{ s.student_name }}</td>
+          <td>{{ "男" if s.gender == "male" else "女" }}</td>
+          <td>{{ s.college or "-" }} / {{ s.major or "-" }}</td>
+          <td>{{ s.grade or "-" }} {{ s.class_name or "" }}</td>
+          <td>{{ s.phone or "-" }}</td>
+          <td><span class="badge">{{ s.accommodation_status }}</span></td>
+          {% if current_user.role == "system_admin" %}
+            <td class="actions">
+              <a class="button secondary" href="{{ url_for('student_edit', student_no=s.student_no) }}">编辑</a>
+              <form class="inline" method="post" action="{{ url_for('student_delete', student_no=s.student_no) }}" onsubmit="return confirm('确认删除该学生？')">
+                <button class="danger" type="submit">删除</button>
+              </form>
+            </td>
+          {% endif %}
+        </tr>
+      {% else %}
+        <tr><td colspan="8" class="empty">暂无学生数据。</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-title">
+  <h1>人员管理</h1>
+</div>
+
+<section class="grid two">
+  <div class="panel">
+    <h2>新增公寓管理员</h2>
+    <form class="form-grid compact" method="post" action="{{ url_for('manager_create') }}">
+      <label>工号<input name="employee_no" required></label>
+      <label>姓名<input name="manager_name" required></label>
+      <label>电话<input name="phone"></label>
+      <label>状态
+        <select name="work_status">
+          <option value="active">在岗</option>
+          <option value="inactive">停用</option>
+        </select>
+      </label>
+      <button type="submit">新增</button>
+    </form>
+  </div>
+
+  <div class="panel">
+    <h2>新增维修人员</h2>
+    <form class="form-grid compact" method="post" action="{{ url_for('worker_create') }}">
+      <label>编号<input name="staff_no" required></label>
+      <label>姓名<input name="staff_name" required></label>
+      <label>电话<input name="phone"></label>
+      <label>负责类型<input name="specialty"></label>
+      <label>状态
+        <select name="work_status">
+          <option value="available">空闲</option>
+          <option value="busy">忙碌</option>
+          <option value="off_duty">休息</option>
+          <option value="inactive">停用</option>
+        </select>
+      </label>
+      <button type="submit">新增</button>
+    </form>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>公寓管理员列表</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>工号</th>
+        <th>姓名</th>
+        <th>电话</th>
+        <th>状态</th>
+        <th>操作</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for m in managers %}
+        <tr>
+          <td>{{ m.employee_no }}</td>
+          <td>{{ m.manager_name }}</td>
+          <td>{{ m.phone or "-" }}</td>
+          <td><span class="badge">{{ m.work_status }}</span></td>
+          <td class="actions">
+            <details>
+              <summary>编辑</summary>
+              <form class="form-grid compact" method="post" action="{{ url_for('manager_update', manager_id=m.manager_id) }}">
+                <label>工号<input name="employee_no" value="{{ m.employee_no }}" required></label>
+                <label>姓名<input name="manager_name" value="{{ m.manager_name }}" required></label>
+                <label>电话<input name="phone" value="{{ m.phone or '' }}"></label>
+                <label>状态
+                  <select name="work_status">
+                    <option value="active" {{ "selected" if m.work_status == "active" else "" }}>在岗</option>
+                    <option value="inactive" {{ "selected" if m.work_status == "inactive" else "" }}>停用</option>
+                  </select>
+                </label>
+                <button type="submit">保存</button>
+              </form>
+            </details>
+            <form class="inline" method="post" action="{{ url_for('manager_delete', manager_id=m.manager_id) }}" onsubmit="return confirm('确认删除该公寓管理员？')">
+              <button class="danger" type="submit">删除</button>
+            </form>
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="5" class="empty">暂无公寓管理员。</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<section class="panel">
+  <h2>维修人员列表</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>编号</th>
+        <th>姓名</th>
+        <th>电话</th>
+        <th>负责类型</th>
+        <th>状态</th>
+        <th>操作</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for w in workers %}
+        <tr>
+          <td>{{ w.staff_no }}</td>
+          <td>{{ w.staff_name }}</td>
+          <td>{{ w.phone or "-" }}</td>
+          <td>{{ w.specialty or "-" }}</td>
+          <td><span class="badge">{{ w.work_status }}</span></td>
+          <td class="actions">
+            <details>
+              <summary>编辑</summary>
+              <form class="form-grid compact" method="post" action="{{ url_for('worker_update', staff_id=w.staff_id) }}">
+                <label>编号<input name="staff_no" value="{{ w.staff_no }}" required></label>
+                <label>姓名<input name="staff_name" value="{{ w.staff_name }}" required></label>
+                <label>电话<input name="phone" value="{{ w.phone or '' }}"></label>
+                <label>负责类型<input name="specialty" value="{{ w.specialty or '' }}"></label>
+                <label>状态
+                  <select name="work_status">
+                    {% for value, label in [("available", "空闲"), ("busy", "忙碌"), ("off_duty", "休息"), ("inactive", "停用")] %}
+                      <option value="{{ value }}" {{ "selected" if w.work_status == value else "" }}>{{ label }}</option>
+                    {% endfor %}
+                  </select>
+                </label>
+                <button type="submit">保存</button>
+              </form>
+            </details>
+            <form class="inline" method="post" action="{{ url_for('worker_delete', staff_id=w.staff_id) }}" onsubmit="return confirm('确认删除该维修人员？')">
+              <button class="danger" type="submit">删除</button>
+            </form>
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="6" class="empty">暂无维修人员。</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

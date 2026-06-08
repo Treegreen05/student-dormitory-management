@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-title">
+  <h1>入住管理</h1>
+</div>
+
+<section class="grid three">
+  <div class="panel">
+    <h2>办理入住</h2>
+    <form class="grid" method="post" action="{{ url_for('accommodation_check_in') }}">
+      <label>学生
+        <select name="student_no" required>
+          {% for s in options.students %}
+            <option value="{{ s.student_no }}">{{ s.student_no }} {{ s.student_name }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>空闲床位
+        <select name="bed_id" required>
+          {% for b in options.idle_beds %}
+            <option value="{{ b.bed_id }}">{{ b.building_code }}-{{ b.room_no }}-{{ b.bed_no }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>入住日期<input name="check_in_date" type="date"></label>
+      <button type="submit">办理入住</button>
+    </form>
+  </div>
+
+  <div class="panel">
+    <h2>自动分配床位</h2>
+    <form class="grid" method="post" action="{{ url_for('accommodation_auto_assign') }}">
+      <label>学生
+        <select name="student_no" required>
+          {% for s in options.students %}
+            <option value="{{ s.student_no }}">{{ s.student_no }} {{ s.student_name }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <button type="submit">自动分配</button>
+    </form>
+  </div>
+
+  <div class="panel">
+    <h2>退宿与调宿</h2>
+    <form class="grid" method="post" action="{{ url_for('accommodation_check_out') }}">
+      <label>退宿学生
+        <select name="student_no" required>
+          {% for row in active_rows %}
+            <option value="{{ row.student_no }}">{{ row.student_no }} {{ row.student_name }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>退宿日期<input name="check_out_date" type="date"></label>
+      <button type="submit">办理退宿</button>
+    </form>
+    <hr>
+    <form class="grid" method="post" action="{{ url_for('accommodation_transfer') }}">
+      <label>调宿学生
+        <select name="student_no" required>
+          {% for row in active_rows %}
+            <option value="{{ row.student_no }}">{{ row.student_no }} {{ row.student_name }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>新床位
+        <select name="new_bed_id" required>
+          {% for b in options.idle_beds %}
+            <option value="{{ b.bed_id }}">{{ b.building_code }}-{{ b.room_no }}-{{ b.bed_no }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>调宿日期<input name="transfer_date" type="date"></label>
+      <button type="submit">办理调宿</button>
+    </form>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>当前入住</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>公寓楼</th>
+        <th>房间</th>
+        <th>床位</th>
+        <th>学号</th>
+        <th>姓名</th>
+        <th>学院专业</th>
+        <th>入住日期</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in active_rows %}
+        <tr>
+          <td>{{ row.building_code }} {{ row.building_name }}</td>
+          <td>{{ row.room_no }}</td>
+          <td>{{ row.bed_no }}</td>
+          <td>{{ row.student_no }}</td>
+          <td>{{ row.student_name }}</td>
+          <td>{{ row.college or "-" }} / {{ row.major or "-" }}</td>
+          <td>{{ row.check_in_date }}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="7" class="empty">暂无当前入住记录。</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<section class="panel">
+  <h2>住宿历史</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>编号</th>
+        <th>学号</th>
+        <th>姓名</th>
+        <th>位置</th>
+        <th>入住日期</th>
+        <th>退宿日期</th>
+        <th>状态</th>
+        <th>操作人</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in history %}
+        <tr>
+          <td>{{ row.record_id }}</td>
+          <td>{{ row.student_no }}</td>
+          <td>{{ row.student_name }}</td>
+          <td>{{ row.building_code }} {{ row.room_no }}-{{ row.bed_no }}</td>
+          <td>{{ row.check_in_date }}</td>
+          <td>{{ row.check_out_date or "-" }}</td>
+          <td><span class="badge">{{ row.status }}</span></td>
+          <td>{{ row.operator_name or "-" }}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="8" class="empty">暂无住宿历史。</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

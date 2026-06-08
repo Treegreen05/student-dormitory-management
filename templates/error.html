@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-title">
+  <h1>{{ title }}</h1>
+</div>
+<section class="panel">
+  <p>{{ message }}</p>
+  {% if detail %}
+    <pre>{{ detail }}</pre>
+  {% endif %}
+  <a class="button secondary" href="{{ url_for('dashboard') if current_user else url_for('login') }}">返回</a>
+</section>
+{% endblock %}

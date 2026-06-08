@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-title">
+  <h1>附件管理</h1>
+  <a class="button" href="{{ url_for('attachment_upload', related_type=related_type or 'maintenance_request', related_id=related_id) }}">上传附件</a>
+</div>
+
+<section class="panel">
+  <form class="toolbar" method="get">
+    <label>业务类型
+      <select name="related_type">
+        <option value="">全部</option>
+        {% for value, label in [("maintenance_request", "维修申报"), ("accommodation_record", "入住记录"), ("check_out_request", "退宿申请"), ("visitor_registration", "访客登记"), ("other", "其他")] %}
+          <option value="{{ value }}" {{ "selected" if related_type == value else "" }}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>业务编号<input name="related_id" value="{{ related_id }}"></label>
+    <button type="submit">查询</button>
+    <a class="button secondary" href="{{ url_for('attachments') }}">重置</a>
+  </form>
+</section>
+
+<section class="panel">
+  <h2>附件列表</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>预览</th>
+        <th>文件名</th>
+        <th>类型</th>
+        <th>关联业务</th>
+        <th>上传时间</th>
+        <th>备注</th>
+        <th>操作</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for a in attachments %}
+        <tr>
+          <td>
+            {% if a.is_image %}
+              <img class="preview" src="{{ a.download_url }}" alt="{{ a.file_name }}">
+            {% else %}
+              <span class="badge">{{ a.file_type }}</span>
+            {% endif %}
+          </td>
+          <td>{{ a.file_name }}</td>
+          <td>{{ a.file_type }}</td>
+          <td>{{ a.related_type }} #{{ a.related_id }}</td>
+          <td>{{ a.uploaded_at }}</td>
+          <td>{{ a.remark or "-" }}</td>
+          <td><a class="button secondary" href="{{ a.download_url }}">查看</a></td>
+        </tr>
+      {% else %}
+        <tr><td colspan="7" class="empty">暂无附件。</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

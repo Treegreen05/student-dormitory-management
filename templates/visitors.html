@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-title">
+  <h1>访客登记管理</h1>
+</div>
+
+{% if current_user.role in ["system_admin", "dorm_manager"] %}
+<section class="panel">
+  <h2>登记访客进入</h2>
+  <form class="form-grid" method="post" action="{{ url_for('visitor_entry') }}">
+    <label>访客姓名<input name="visitor_name" required></label>
+    <label>性别
+      <select name="gender">
+        <option value="unknown">未知</option>
+        <option value="male">男</option>
+        <option value="female">女</option>
+      </select>
+    </label>
+    <label>联系方式<input name="phone"></label>
+    <label>证件号码<input name="id_number"></label>
+    <label>被访学生
+      <select name="student_no" required>
+        {% for s in options.students %}
+          <option value="{{ s.student_no }}">{{ s.student_no }} {{ s.student_name }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>访问公寓楼
+      <select name="building_id" required>
+        {% for b in options.buildings %}
+          <option value="{{ b.building_id }}">{{ b.building_code }} {{ b.building_name }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>来访事由<input name="visit_reason" required></label>
+    <button type="submit">登记进入</button>
+  </form>
+</section>
+{% endif %}
+
+<section class="panel">
+  <h2>访客记录</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>编号</th>
+        <th>访客</th>
+        <th>联系方式</th>
+        <th>被访学生</th>
+        <th>公寓楼</th>
+        <th>事由</th>
+        <th>进入时间</th>
+        <th>离开时间</th>
+        {% if current_user.role in ["system_admin", "dorm_manager"] %}<th>操作</th>{% endif %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for v in visitors %}
+        <tr>
+          <td>{{ v.registration_id }}</td>
+          <td>{{ v.visitor_name }}</td>
+          <td>{{ v.visitor_phone or "-" }}</td>
+          <td>{{ v.student_no }} {{ v.visited_student_name }}</td>
+          <td>{{ v.building_code }} {{ v.building_name }}</td>
+          <td>{{ v.visit_reason }}</td>
+          <td>{{ v.entry_time }}</td>
+          <td>{{ v.leave_time or "-" }}</td>
+          {% if current_user.role in ["system_admin", "dorm_manager"] %}
+            <td>
+              {% if not v.leave_time %}
+                <form class="inline" method="post" action="{{ url_for('visitor_leave', registration_id=v.registration_id) }}">
+                  <button type="submit">登记离开</button>
+                </form>
+              {% else %}
+                <span class="badge success">已离开</span>
+              {% endif %}
+            </td>
+          {% endif %}
+        </tr>
+      {% else %}
+        <tr><td colspan="9" class="empty">暂无访客记录。</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

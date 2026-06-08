@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-title">
+  <h1>统计查询</h1>
+</div>
+
+<section class="panel">
+  <form class="toolbar" method="get">
+    <label>开始日期<input name="start_date" type="date" value="{{ start_date }}"></label>
+    <label>结束日期<input name="end_date" type="date" value="{{ end_date }}"></label>
+    <button type="submit">统计</button>
+  </form>
+</section>
+
+<section class="grid two">
+  <div class="panel">
+    <h2>公寓楼床位与入住率</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>楼号</th>
+          <th>名称</th>
+          <th>总床位</th>
+          <th>已入住</th>
+          <th>空余</th>
+          <th>不可用</th>
+          <th>入住率</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in building_stats %}
+          <tr>
+            <td>{{ row.building_code }}</td>
+            <td>{{ row.building_name }}</td>
+            <td>{{ row.total_beds }}</td>
+            <td>{{ row.occupied_beds }}</td>
+            <td>{{ row.idle_beds }}</td>
+            <td>{{ row.unavailable_beds }}</td>
+            <td>{{ ((row.occupancy_rate or 0) * 100) | round(2) }}%</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="7" class="empty">暂无统计数据。</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="panel">
+    <h2>维修完成率</h2>
+    <div class="grid three">
+      <div class="stat-card">
+        <span>申报数量</span>
+        <strong>{{ maintenance_summary.request_count or 0 }}</strong>
+      </div>
+      <div class="stat-card">
+        <span>已完成</span>
+        <strong>{{ maintenance_summary.completed_count or 0 }}</strong>
+      </div>
+      <div class="stat-card">
+        <span>完成率</span>
+        <strong>{{ maintenance_summary.completion_rate or 0 }}%</strong>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>访客记录</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>访客</th>
+        <th>被访学生</th>
+        <th>公寓楼</th>
+        <th>事由</th>
+        <th>进入时间</th>
+        <th>离开时间</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for v in visitors %}
+        <tr>
+          <td>{{ v.visitor_name }}</td>
+          <td>{{ v.student_no }} {{ v.visited_student_name }}</td>
+          <td>{{ v.building_code }} {{ v.building_name }}</td>
+          <td>{{ v.visit_reason }}</td>
+          <td>{{ v.entry_time }}</td>
+          <td>{{ v.leave_time or "-" }}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="6" class="empty">该时间段暂无访客记录。</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<section class="panel">
+  <h2>房间当前入住学生</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>公寓楼</th>
+        <th>房间</th>
+        <th>床位</th>
+        <th>学号</th>
+        <th>姓名</th>
+        <th>学院专业</th>
+        <th>入住日期</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in room_students %}
+        <tr>
+          <td>{{ row.building_code }} {{ row.building_name }}</td>
+          <td>{{ row.room_no }}</td>
+          <td>{{ row.bed_no }}</td>
+          <td>{{ row.student_no }}</td>
+          <td>{{ row.student_name }}</td>
+          <td>{{ row.college or "-" }} / {{ row.major or "-" }}</td>
+          <td>{{ row.check_in_date }}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="7" class="empty">暂无入住学生。</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

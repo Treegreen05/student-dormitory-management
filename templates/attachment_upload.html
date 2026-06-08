@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-title">
+  <h1>上传附件</h1>
+  <a class="button secondary" href="{{ url_for('attachments') }}">返回附件</a>
+</div>
+
+<section class="panel">
+  <form class="form-grid" method="post" enctype="multipart/form-data">
+    <label>业务类型
+      <select name="related_type" required>
+        {% for value, label in [("maintenance_request", "维修申报"), ("accommodation_record", "入住记录"), ("check_out_request", "退宿申请"), ("visitor_registration", "访客登记"), ("other", "其他")] %}
+          <option value="{{ value }}" {{ "selected" if related_type == value else "" }}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>业务编号<input name="related_id" value="{{ related_id }}" required></label>
+    <label>文件类型
+      <select name="file_type">
+        <option value="">自动识别</option>
+        <option value="image">图片</option>
+        <option value="video">视频</option>
+        <option value="document">文件</option>
+        <option value="other">其他</option>
+      </select>
+    </label>
+    <label>选择文件<input name="file" type="file" required></label>
+    <label>备注<input name="remark"></label>
+    <button type="submit">上传</button>
+  </form>
+</section>
+{% endblock %}

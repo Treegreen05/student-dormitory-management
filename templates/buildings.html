@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-title">
+  <h1>公寓楼管理</h1>
+</div>
+
+<section class="panel">
+  <h2>新增公寓楼</h2>
+  <form class="form-grid" method="post" action="{{ url_for('building_create') }}">
+    <label>楼号<input name="building_code" required></label>
+    <label>名称<input name="building_name" required></label>
+    <label>位置<input name="location"></label>
+    <label>楼层数<input name="floors" type="number" min="1" required></label>
+    <label>性别类型
+      <select name="gender_type">
+        <option value="male">男生楼</option>
+        <option value="female">女生楼</option>
+        <option value="mixed">混合</option>
+      </select>
+    </label>
+    <label>房间数<input name="total_rooms" type="number" min="0" value="0"></label>
+    <label>状态
+      <select name="status">
+        <option value="normal">正常</option>
+        <option value="disabled">停用</option>
+      </select>
+    </label>
+    <label>备注<input name="remark"></label>
+    <button type="submit">新增</button>
+  </form>
+</section>
+
+<section class="panel">
+  <h2>公寓楼列表</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>楼号</th>
+        <th>名称</th>
+        <th>位置</th>
+        <th>楼层</th>
+        <th>类型</th>
+        <th>房间数</th>
+        <th>状态</th>
+        <th>操作</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for b in buildings %}
+        <tr>
+          <td>{{ b.building_code }}</td>
+          <td>{{ b.building_name }}</td>
+          <td>{{ b.location or "-" }}</td>
+          <td>{{ b.floors }}</td>
+          <td>{{ b.gender_type }}</td>
+          <td>{{ b.total_rooms }}</td>
+          <td><span class="badge">{{ b.status }}</span></td>
+          <td class="actions">
+            <a class="button secondary" href="{{ url_for('building_edit', building_id=b.building_id) }}">编辑</a>
+            <form class="inline" method="post" action="{{ url_for('building_delete', building_id=b.building_id) }}" onsubmit="return confirm('确认删除该公寓楼？')">
+              <button class="danger" type="submit">删除</button>
+            </form>
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="8" class="empty">暂无公寓楼数据。</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

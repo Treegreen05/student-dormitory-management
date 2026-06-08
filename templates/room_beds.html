@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-title">
+  <h1>{{ room.building_code }} {{ room.room_no }} 床位</h1>
+  <a class="button secondary" href="{{ url_for('rooms', building_id=room.building_id) }}">返回房间</a>
+</div>
+
+<section class="panel">
+  <h2>新增床位</h2>
+  <form class="form-grid compact" method="post" action="{{ url_for('bed_create', room_id=room.room_id) }}">
+    <label>床位号<input name="bed_no" required></label>
+    <label>状态
+      <select name="status">
+        <option value="idle">空闲</option>
+        <option value="maintenance">维修中</option>
+        <option value="disabled">停用</option>
+      </select>
+    </label>
+    <label>备注<input name="remark"></label>
+    <button type="submit">新增</button>
+  </form>
+</section>
+
+<section class="grid two">
+  <div class="panel">
+    <h2>床位列表</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>床位号</th>
+          <th>状态</th>
+          <th>备注</th>
+          <th>操作</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for b in beds %}
+          <tr>
+            <td>{{ b.bed_no }}</td>
+            <td><span class="badge">{{ b.status }}</span></td>
+            <td>{{ b.remark or "-" }}</td>
+            <td>
+              <form class="toolbar" method="post" action="{{ url_for('bed_status', bed_id=b.bed_id) }}">
+                <input type="hidden" name="room_id" value="{{ room.room_id }}">
+                <label>状态
+                  <select name="status">
+                    {% for value, label in [("idle", "空闲"), ("occupied", "已入住"), ("maintenance", "维修中"), ("disabled", "停用")] %}
+                      <option value="{{ value }}" {{ "selected" if b.status == value else "" }}>{{ label }}</option>
+                    {% endfor %}
+                  </select>
+                </label>
+                <label>备注<input name="remark" value="{{ b.remark or '' }}"></label>
+                <button type="submit">保存</button>
+              </form>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="4" class="empty">暂无床位数据。</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="panel">
+    <h2>当前入住学生</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>床位</th>
+          <th>学号</th>
+          <th>姓名</th>
+          <th>入住日期</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in students %}
+          <tr>
+            <td>{{ s.bed_no }}</td>
+            <td>{{ s.student_no }}</td>
+            <td>{{ s.student_name }}</td>
+            <td>{{ s.check_in_date }}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="4" class="empty">当前无学生入住。</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

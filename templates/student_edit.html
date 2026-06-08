@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-title">
+  <h1>编辑学生</h1>
+  <a class="button secondary" href="{{ url_for('students') }}">返回列表</a>
+</div>
+
+<section class="panel">
+  <form class="form-grid" method="post">
+    <label>学号<input value="{{ student.student_no }}" disabled></label>
+    <label>姓名<input name="student_name" value="{{ student.student_name }}" required></label>
+    <label>性别
+      <select name="gender">
+        <option value="male" {{ "selected" if student.gender == "male" else "" }}>男</option>
+        <option value="female" {{ "selected" if student.gender == "female" else "" }}>女</option>
+      </select>
+    </label>
+    <label>电话<input name="phone" value="{{ student.phone or '' }}"></label>
+    <label>学院<input name="college" value="{{ student.college or '' }}"></label>
+    <label>专业<input name="major" value="{{ student.major or '' }}"></label>
+    <label>年级<input name="grade" type="number" value="{{ student.grade or '' }}"></label>
+    <label>班级<input name="class_name" value="{{ student.class_name or '' }}"></label>
+    <label>住宿状态
+      <select name="accommodation_status">
+        {% for value, label in [("not_checked_in", "未入住"), ("checked_in", "已入住"), ("checked_out", "已退宿"), ("suspended", "暂停")] %}
+          <option value="{{ value }}" {{ "selected" if student.accommodation_status == value else "" }}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <button type="submit">保存</button>
+  </form>
+</section>
+{% endblock %}
