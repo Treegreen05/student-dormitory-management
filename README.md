@@ -21,35 +21,46 @@ mysql -u root -p student_dormitory_management < sql/report_queries.sql
 
 ## 启动应用
 
-安装依赖：
+### 安装依赖
 
 ```bash
 pip install -r requirements.txt
 ```
 
-配置数据库连接。以下是默认值，按本机 MySQL 情况调整：
+### 初始化数据库
 
 ```bash
-set MYSQL_HOST=127.0.0.1
-set MYSQL_PORT=3306
-set MYSQL_USER=root
-set MYSQL_PASSWORD=你的密码
-set MYSQL_DATABASE=student_dormitory_management
+mysql -u root -p < sql/schema_mysql.sql
 ```
 
-启动 Flask：
+### 配置数据库连接
+
+在项目根目录创建 .env 文件，内容示例：
+
+```bash
+MYSQL_HOST=127.0.0.1
+MYSQL_PORT=3306
+MYSQL_USER=root
+MYSQL_PASSWORD=数据库密码
+MYSQL_DATABASE=student_dormitory_management
+
+```
+
+Flask 项目启动时会自动读取 .env 文件中的环境变量。
+
+### 启动系统
 
 ```bash
 python app.py
 ```
 
-浏览器访问：
+访问地址：
 
 ```text
 http://127.0.0.1:5000
 ```
 
-## 演示账号
+### 演示账号
 
 | 角色 | 用户名 | 密码 |
 | --- | --- | --- |
